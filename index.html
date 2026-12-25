@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KFCVVFMM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>별에 닿는 소원</title>
@@ -1929,25 +1935,6 @@
       ctx.beginPath();
       ctx.arc(cx, cy, R * 1.65, 0, Math.PI * 2);
       ctx.fill();
-
-      // 십자 회절 광선 (천체망원경 스파이크)
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(Math.sin(t * 0.4) * 0.04);
-      [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].forEach((ang, idx) => {
-        ctx.save();
-        ctx.rotate(ang);
-        const len = idx < 2 ? R * 1.65 * pulse : R * 0.95;
-        const w = idx < 2 ? 4.2 : 2.1;
-        const g = ctx.createLinearGradient(-len, 0, len, 0);
-        g.addColorStop(0, 'rgba(255,255,255,0)');
-        g.addColorStop(0.5, body.colors[0] + 'dd');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(-len, -w / 2, len * 2, w);
-        ctx.restore();
-      });
-      ctx.restore();
 
       // 항성 표면
       const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR);
