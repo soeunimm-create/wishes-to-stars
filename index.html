@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>별에 닿는 소원</title>
+  <meta name="description" content="겨울 눈밭에 적은 소원을 별의 요정이 우주의 어느 별로 전해 드립니다." />
+  <meta property="og:title" content="별에 닿는 소원" />
+  <meta property="og:description" content="당신의 새해 소원은 우주의 어떤 별에 닿을까요?" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#d9e7f5" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-serif: 'Gowun Batang', Georgia, serif;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070a14;
+      font-family: var(--font-serif);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+    }
+
+    /* 모바일 9:16 프레임 */
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 430px;
+      max-height: 932px;
+      overflow: hidden;
+      background: #cfe2f4;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 480px) {
+      #app {
+        height: min(94dvh, 860px);
+        width: calc(min(94dvh, 860px) * 9 / 16);
+        border-radius: 34px;
+      }
+    }
+
+    /* 상단 헤더 */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 20px) 22px 10px;
+      pointer-events: none;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(58, 76, 102, 0.58);
+      transition: color 1.4s ease, text-shadow 1.4s ease;
+    }
+
+    #app.space-mode .app-title {
+      color: rgba(235, 242, 255, 0.72);
+      text-shadow: 0 0 12px rgba(170, 200, 255, 0.35);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-pill {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(72, 96, 128, 0.16);
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(45, 62, 86, 0.85);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.35s ease;
+    }
+
+    .icon-pill.icon-only {
+      width: 34px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .icon-pill:active {
+      transform: scale(0.95);
+    }
+
+    #app.space-mode .icon-pill {
+      background: rgba(18, 26, 48, 0.55);
+      border-color: rgba(200, 220, 255, 0.2);
+      color: rgba(236, 242, 255, 0.88);
+    }
+
+    /* 배경 레이어 (5초 상승용 세로 파노라마) */
+    #sky-world {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    #sky-gradient {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 400%;
+      bottom: 0;
+      background: linear-gradient(
+        to top,
+        #eef5fb 0%,
+        #d6e6f5 14%,
+        #b9d4ee 27%,
+        #f2c9b8 42%,
+        #8a78a8 55%,
+        #2b315d 68%,
+        #0c1229 82%,
+        #040711 100%
+      );
+      will-change: transform;
+      transform: translateY(0%);
+    }
+
+    #sky-gradient.ascending {
+      transition: transform 5s cubic-bezier(0.32, 0.04, 0.22, 1);
+      transform: translateY(75%);
+    }
+
+    /* 캔버스 레이어 */
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* 설원 + 숲 + 구름 레이어 */
+    #winter-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      will-change: transform, opacity;
+      transition: transform 5s cubic-bezier(0.32, 0.04, 0.22, 1), opacity 3.8s ease;
+    }
+
+    #winter-scene.ascending {
+      transform: translateY(118%);
+      opacity: 0;
+    }
+
+    .cloud-layer {
+      position: absolute;
+      top: 10%;
+      left: -10%;
+      width: 120%;
+      height: 36%;
+      pointer-events: none;
+      animation: cloudDrift 28s ease-in-out infinite alternate;
+    }
+
+    @keyframes cloudDrift {
+      from { transform: translateX(-3%); }
+      to { transform: translateX(3%); }
+    }
+
+    .forest-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      pointer-events: none;
+    }
+
+    /* 안내 문구 */
+    .guide-text {
+      position: absolute;
+      top: 23%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      z-index: 10;
+      color: rgba(46, 65, 92, 0.86);
+      font-size: 16.5px;
+      line-height: 1.72;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.9);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+    }
+
+    .guide-text.hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    /* 눈밭 위 작은 양피지 */
+    #parchment-ground {
+      position: absolute;
+      left: 50%;
+      bottom: 18%;
+      transform: translateX(-50%) rotate(-5deg);
+      width: 78px;
+      height: 58px;
+      z-index: 15;
+      cursor: pointer;
+      transition: transform 0.35s ease, opacity 0.45s ease;
+      animation: parchmentFloat 3.4s ease-in-out infinite;
+    }
+
+    @keyframes parchmentFloat {
+      0%, 100% { transform: translateX(-50%) rotate(-5deg) translateY(0px); }
+      50% { transform: translateX(-50%) rotate(-3.5deg) translateY(-5px); }
+    }
+
+    #parchment-ground:hover {
+      filter: drop-shadow(0 0 16px rgba(255, 232, 175, 0.95));
+    }
+
+    #parchment-ground.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) scale(0.4);
+    }
+
+    .ground-paper {
+      width: 100%;
+      height: 100%;
+      border-radius: 5px 7px 4px 6px;
+      background: radial-gradient(circle at 50% 50%, #fbf0d3 30%, #e4c48a 82%, #c99d5b 100%);
+      box-shadow:
+        0 10px 22px rgba(58, 76, 102, 0.28),
+        inset 0 0 12px rgba(139, 92, 36, 0.38);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ground-paper::after {
+      content: '';
+      position: absolute;
+      inset: 11px 12px;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 8px,
+        rgba(130, 88, 38, 0.24) 8px,
+        rgba(130, 88, 38, 0.24) 9px
+      );
+    }
+
+    .parchment-glow {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 236, 178, 0.55) 0%, transparent 70%);
+      animation: glowPulse 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 0.9; transform: scale(1.12); }
+    }
+
+    /* 양피지 작성 모달 */
+    #letter-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(18, 28, 46, 0.16);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      perspective: 1100px;
+    }
+
+    #letter-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .parchment-sheet {
+      position: relative;
+      width: min(84vw, 326px);
+      aspect-ratio: 1 / 1;
+      padding: 26px 24px 22px;
+      border-radius: 6px;
+      background:
+        radial-gradient(ellipse at center, #fdf5df 28%, #f1d9a8 74%, #d3ab6b 100%);
+      box-shadow:
+        0 24px 55px rgba(24, 34, 52, 0.36),
+        inset 0 0 38px rgba(136, 88, 32, 0.42),
+        inset 0 0 6px rgba(96, 58, 18, 0.35);
+      transform: scale(0.24) translateY(190px) rotate(-10deg);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      display: flex;
+      flex-direction: column;
+      transform-style: preserve-3d;
+    }
+
+    #letter-overlay.active .parchment-sheet {
+      transform: scale(1) translateY(0) rotate(0deg);
+      opacity: 1;
+    }
+
+    .parchment-sheet.folding-1 {
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: perspective(900px) rotateX(62deg) scaleY(0.45);
+    }
+
+    .parchment-sheet.folding-2 {
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+      transform: perspective(900px) rotateX(62deg) rotateY(72deg) scale(0.22);
+      opacity: 0;
+    }
+
+    .sheet-header {
+      font-size: 12.5px;
+      color: rgba(112, 74, 32, 0.72);
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    #wish-input {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 30px;
+      color: #462d14;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 29px,
+        rgba(132, 88, 38, 0.25) 29px,
+        rgba(132, 88, 38, 0.25) 30px
+      );
+      background-attachment: local;
+      padding: 0 4px;
+      user-select: text;
+    }
+
+    #wish-input::placeholder {
+      color: rgba(122, 84, 42, 0.48);
+    }
+
+    .sheet-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: rgba(114, 76, 36, 0.65);
+    }
+
+    .close-sheet-btn {
+      background: none;
+      border: none;
+      color: rgba(114, 76, 36, 0.7);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    #send-wish-btn {
+      margin-top: 18px;
+      width: min(84vw, 326px);
+      height: 50px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #3c4f76 0%, #263554 100%);
+      color: #fdf6e4;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      box-shadow: 0 12px 28px rgba(26, 38, 66, 0.34);
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.35s ease, box-shadow 0.2s ease;
+    }
+
+    #send-wish-btn:active {
+      transform: scale(0.97);
+    }
+
+    #send-wish-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 접힌 쪽지 */
+    #folded-note {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      width: 44px;
+      height: 30px;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    #folded-note.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* 별의 요정 컨테이너 */
+    #fairy-actor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 118px;
+      height: 118px;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 0 14px rgba(255, 238, 178, 0.78));
+    }
+
+    .wing-left {
+      transform-origin: 64px 52px;
+      animation: flutterL 0.42s ease-in-out infinite alternate;
+    }
+
+    .wing-right {
+      transform-origin: 60px 54px;
+      animation: flutterR 0.42s ease-in-out infinite alternate;
+    }
+
+    @keyframes flutterL {
+      from { transform: rotate(-10deg) scaleY(1); }
+      to { transform: rotate(16deg) scaleY(0.84); }
+    }
+
+    @keyframes flutterR {
+      from { transform: rotate(8deg) scaleY(0.96); }
+      to { transform: rotate(-15deg) scaleY(0.82); }
+    }
+
+    .fairy-ribbon {
+      animation: ribbonWave 1.4s ease-in-out infinite alternate;
+      transform-origin: 55px 62px;
+    }
+
+    @keyframes ribbonWave {
+      from { transform: rotate(-4deg); }
+      to { transform: rotate(7deg); }
+    }
+
+    /* 결과 화면 (우주 천체 + 타이핑) */
+    #result-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 64px) 24px calc(var(--safe-bottom) + 46px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s ease;
+    }
+
+    #result-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .celestial-stage {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #celestial-canvas {
+      width: 248px;
+      height: 248px;
+    }
+
+    .celestial-badge {
+      position: absolute;
+      bottom: -6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(16, 24, 48, 0.72);
+      border: 1px solid rgba(195, 218, 255, 0.25);
+      color: rgba(215, 228, 255, 0.85);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      backdrop-filter: blur(6px);
+    }
+
+    .narrative-box {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 13px;
+      padding: 12px 6px 10px;
+      color: #eef3ff;
+    }
+
+    .n-line {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      white-space: pre-line;
+      text-wrap: balance;
+      word-break: keep-all;
+    }
+
+    .n-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .n-arrival {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff6dc;
+      text-shadow: 0 0 18px rgba(255, 224, 150, 0.35);
+    }
+
+    .n-desc {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: rgba(206, 220, 248, 0.86);
+    }
+
+    .n-blessing {
+      font-size: 15px;
+      line-height: 1.72;
+      color: #f3f7ff;
+    }
+
+    .n-year {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #ffe3a8;
+    }
+
+    .typing-cursor::after {
+      content: '|';
+      margin-left: 2px;
+      opacity: 0.75;
+      animation: blink 0.85s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* 하단 버튼 영역 (모바일에서 여유 있게 위로 배치) */
+    .result-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .result-actions.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .share-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+    }
+
+    .sub-action-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(210, 226, 255, 0.24);
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(240, 246, 255, 0.92);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .sub-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    #retry-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 178, 0.38);
+      background: linear-gradient(135deg, rgba(255, 236, 186, 0.18), rgba(164, 194, 255, 0.14));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff6e0;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, background 0.3s ease;
+    }
+
+    #retry-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 소원 보관함 모달 */
+    #vault-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      background: rgba(6, 10, 22, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    #vault-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .vault-sheet {
+      width: 100%;
+      max-height: 76%;
+      background: linear-gradient(180deg, #131c36 0%, #0b1124 100%);
+      border-top: 1px solid rgba(196, 218, 255, 0.18);
+      border-radius: 26px 26px 0 0;
+      padding: 22px 20px calc(var(--safe-bottom) + 24px);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      color: #eef3ff;
+    }
+
+    #vault-modal.open .vault-sheet {
+      transform: translateY(0);
+    }
+
+    .vault-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .vault-header h2 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #fff4d6;
+    }
+
+    .vault-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #d6e2ff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .vault-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .vault-empty {
+      text-align: center;
+      padding: 40px 10px;
+      color: rgba(195, 210, 240, 0.62);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .vault-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(195, 215, 255, 0.14);
+      border-radius: 14px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vault-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: #ffe2a4;
+    }
+
+    .vault-date {
+      color: rgba(190, 206, 238, 0.56);
+    }
+
+    .vault-wish-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: rgba(238, 244, 255, 0.92);
+      word-break: break-word;
+    }
+
+    /* 토스트 알림 */
+    #toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--safe-bottom) + 24px);
+      transform: translate(-50%, 16px);
+      z-index: 95;
+      background: rgba(20, 28, 52, 0.92);
+      border: 1px solid rgba(255, 232, 180, 0.3);
+      color: #fff6e0;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 상단 바 -->
+    <header class="top-bar">
+      <div class="app-title">별에 닿는 소원</div>
+      <div class="top-actions">
+        <button id="sound-btn" class="icon-pill icon-only" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">
+          <svg id="sound-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="vault-btn" class="icon-pill">
+          <span>소원 보관함</span>
+          <span id="vault-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 하늘 파노라마 -->
+    <div id="sky-world">
+      <div id="sky-gradient"></div>
+    </div>
+
+    <!-- 눈송이 / 별빛 / 별가루 캔버스 -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- 낮 설원 일러스트 -->
+    <div id="winter-scene">
+      <!-- 뭉게뭉게 겨울 구름 -->
+      <svg class="cloud-layer" viewBox="0 0 500 200" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="cloudGrad1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+            <stop offset="65%" stop-color="#f0f6fc" stop-opacity="0.88" />
+            <stop offset="100%" stop-color="#d4e4f4" stop-opacity="0.6" />
+          </linearGradient>
+          <linearGradient id="cloudGrad2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
+            <stop offset="100%" stop-color="#d8e7f6" stop-opacity="0.35" />
+          </linearGradient>
+          <filter id="softCloud" x="-15%" y="-15%" width="130%" height="130%">
+            <feGaussianBlur stdDeviation="2.2" />
+          </filter>
+        </defs>
+        <g filter="url(#softCloud)">
+          <path d="M30,92 C28,74 44,62 60,66 C68,48 92,42 108,54 C122,42 148,46 156,64 C172,62 186,74 184,90 C184,98 176,102 164,102 L44,102 C34,102 30,98 30,92 Z" fill="url(#cloudGrad1)" />
+          <path d="M275,78 C275,62 292,52 308,56 C318,36 346,32 364,46 C380,36 406,42 414,60 C432,58 446,72 444,86 C442,94 434,98 422,98 L290,98 C280,98 275,90 275,78 Z" fill="url(#cloudGrad1)" />
+          <path d="M160,136 C160,124 172,116 184,119 C192,106 212,104 224,114 C236,108 254,114 258,126 C270,126 278,135 276,144 L170,144 C163,144 160,141 160,136 Z" fill="url(#cloudGrad2)" />
+        </g>
+      </svg>
+
+      <!-- 눈 쌓인 동화풍 전나무 숲과 설원 언덕 -->
+      <svg class="forest-svg" viewBox="0 0 430 480" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="farHill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#dfecf8" />
+            <stop offset="100%" stop-color="#c6dbed" />
+          </linearGradient>
+          <linearGradient id="midHill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f2f7fc" />
+            <stop offset="100%" stop-color="#d7e6f5" />
+          </linearGradient>
+          <linearGradient id="frontSnow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="55%" stop-color="#f1f7fd" />
+            <stop offset="100%" stop-color="#dbe9f7" />
+          </linearGradient>
+          <linearGradient id="pineDark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#4e6f7e" />
+            <stop offset="100%" stop-color="#2e4a59" />
+          </linearGradient>
+          <linearGradient id="pineMid" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6c8c9e" />
+            <stop offset="100%" stop-color="#456475" />
+          </linearGradient>
+          <linearGradient id="pineFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#a2bdd1" />
+            <stop offset="100%" stop-color="#84a3ba" />
+          </linearGradient>
+          <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#dcebf8" />
+          </linearGradient>
+
+          <!-- 정교한 전나무 심볼 -->
+          <g id="pine-tree">
+            <rect x="-4" y="88" width="8" height="22" rx="2" fill="#5d4c45" />
+            <!-- 하단 가지 -->
+            <path d="M0,48 C-14,62 -28,74 -44,86 C-30,90 -16,92 0,90 C16,92 30,90 44,86 C28,74 14,62 0,48 Z" fill="url(#pineDark)" />
+            <path d="M-38,83 C-24,74 -12,64 0,54 C12,64 24,74 38,83 C26,82 14,76 0,72 C-14,76 -26,82 -38,83 Z" fill="url(#snowCap)" opacity="0.92" />
+            <!-- 중단 가지 -->
+            <path d="M0,26 C-12,40 -24,52 -36,64 C-22,68 -10,69 0,67 C10,69 22,68 36,64 C24,52 12,40 0,26 Z" fill="url(#pineDark)" />
+            <path d="M-31,61 C-19,51 -10,41 0,31 C10,41 19,51 31,61 C21,60 11,54 0,50 C-11,54 -21,60 -31,61 Z" fill="url(#snowCap)" opacity="0.95" />
+            <!-- 상단 가지 -->
+            <path d="M0,4 C-9,18 -18,30 -26,42 C-16,45 -7,46 0,44 C7,46 16,45 26,42 C18,30 9,18 0,4 Z" fill="url(#pineMid)" />
+            <path d="M-21,38 C-12,28 -6,18 0,8 C6,18 12,28 21,38 C13,36 7,31 0,28 C-7,31 -13,36 -21,38 Z" fill="url(#snowCap)" />
+          </g>
+        </defs>
+
+        <!-- 원경 언덕 -->
+        <path d="M0,220 Q110,175 230,205 T430,190 L430,480 L0,480 Z" fill="url(#farHill)" />
+
+        <!-- 원경 숲 실루엣 -->
+        <g opacity="0.58">
+          <use href="#pine-tree" transform="translate(42, 138) scale(0.62)" />
+          <use href="#pine-tree" transform="translate(96, 128) scale(0.72)" />
+          <use href="#pine-tree" transform="translate(152, 142) scale(0.58)" />
+          <use href="#pine-tree" transform="translate(278, 138) scale(0.64)" />
+          <use href="#pine-tree" transform="translate(338, 126) scale(0.75)" />
+          <use href="#pine-tree" transform="translate(394, 140) scale(0.66)" />
+        </g>
+
+        <!-- 중경 언덕 -->
+        <path d="M0,250 Q145,215 265,250 T430,238 L430,480 L0,480 Z" fill="url(#midHill)" />
+
+        <!-- 중경 전나무 숲 -->
+        <use href="#pine-tree" transform="translate(26, 152) scale(1.05)" />
+        <use href="#pine-tree" transform="translate(88, 174) scale(0.86)" />
+        <use href="#pine-tree" transform="translate(342, 168) scale(0.92)" />
+        <use href="#pine-tree" transform="translate(402, 148) scale(1.12)" />
+
+        <!-- 전경 눈밭 -->
+        <path d="M0,282 Q125,256 235,278 T430,268 L430,480 L0,480 Z" fill="url(#frontSnow)" />
+        <!-- 부드러운 눈 그림자 굴곡 -->
+        <path d="M0,335 Q160,308 280,338 T430,322 L430,480 L0,480 Z" fill="#e7f1fb" opacity="0.65" />
+        <ellipse cx="215" cy="396" rx="52" ry="11" fill="#c7dbee" opacity="0.55" />
+      </svg>
+    </div>
+
+    <!-- 첫 화면 안내 문구 -->
+    <div id="guide-text" class="guide-text">
+      눈밭 위의 양피지를 눌러<br />소원을 적어보세요.
+    </div>
+
+    <!-- 눈밭 위 작은 양피지 -->
+    <div id="parchment-ground" role="button" tabindex="0" aria-label="양피지 열기">
+      <div class="parchment-glow"></div>
+      <div class="ground-paper"></div>
+    </div>
+
+    <!-- 양피지 작성 모달 -->
+    <div id="letter-overlay">
+      <div id="parchment-sheet" class="parchment-sheet">
+        <div class="sheet-header">2027년의 나에게, 우주의 어느 별에게</div>
+        <textarea id="wish-input" maxlength="160" placeholder="마음속에 담아둔 소원을 천천히 적어보세요..."></textarea>
+        <div class="sheet-footer">
+          <span id="char-count">0 / 160</span>
+          <button id="close-sheet-btn" class="close-sheet-btn" type="button">닫기</button>
+        </div>
+      </div>
+      <button id="send-wish-btn" type="button">소원 빌기</button>
+    </div>
+
+    <!-- 접힌 쪽지 -->
+    <div id="folded-note">
+      <svg viewBox="0 0 60 40" width="44" height="30">
+        <defs>
+          <linearGradient id="noteGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fdf4dc" />
+            <stop offset="100%" stop-color="#d8b06c" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="56" height="36" rx="4" fill="url(#noteGrad)" stroke="#9e6d32" stroke-width="1.4" />
+        <path d="M3,4 L30,22 L57,4" fill="none" stroke="#a67438" stroke-width="1.3" />
+        <circle cx="30" cy="21" r="3.6" fill="#b84b44" />
+      </svg>
+    </div>
+
+    <!-- 정교화된 동화풍 별의 요정 SVG -->
+    <div id="fairy-actor" aria-hidden="true">
+      <svg viewBox="0 0 140 140" width="118" height="118">
+        <defs>
+          <radialGradient id="fairyAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff9dc" stop-opacity="0.72" />
+            <stop offset="55%" stop-color="#ffe7a8" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#ffe7a8" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="wingPearl" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+            <stop offset="50%" stop-color="#d9eeff" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#f7d8ff" stop-opacity="0.45" />
+          </linearGradient>
+          <linearGradient id="dressGrad" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0%" stop-color="#fff8e3" />
+            <stop offset="48%" stop-color="#cfe4ff" />
+            <stop offset="100%" stop-color="#8bb4f2" />
+          </linearGradient>
+          <linearGradient id="hairGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff2bd" />
+            <stop offset="55%" stop-color="#f0c46c" />
+            <stop offset="100%" stop-color="#c98e38" />
+          </linearGradient>
+          <linearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#fff0b8" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#bcd9ff" stop-opacity="0.15" />
+          </linearGradient>
+        </defs>
+
+        <!-- 은은한 후광 -->
+        <circle cx="70" cy="68" r="56" fill="url(#fairyAura)" />
+
+        <!-- 휘날리는 별빛 리본 -->
+        <path class="fairy-ribbon" d="M62,64 C84,58 102,70 124,54 C112,72 90,74 66,70 Z" fill="url(#ribbonGrad)" />
+
+        <!-- 뒤쪽 날개 (우측) -->
+        <g class="wing-right">
+          <path d="M66,52 C82,22 114,18 118,38 C121,52 94,62 68,58 Z" fill="url(#wingPearl)" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.7" />
+          <path d="M70,54 C86,42 102,38 110,41 M72,56 C86,50 98,49 106,50" stroke="#ffffff" stroke-width="0.6" stroke-opacity="0.65" fill="none" />
+          <path d="M68,59 C86,62 104,76 96,88 C88,96 72,80 65,64 Z" fill="url(#wingPearl)" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.6" />
+        </g>
+
+        <!-- 앞쪽 날개 (좌측) -->
+        <g class="wing-left">
+          <path d="M64,54 C74,16 106,6 112,26 C116,44 90,56 66,58 Z" fill="url(#wingPearl)" stroke="#ffffff" stroke-width="1.05" stroke-opacity="0.85" />
+          <path d="M67,53 C82,34 98,24 106,27 M69,55 C84,43 96,38 104,40" stroke="#ffffff" stroke-width="0.7" stroke-opacity="0.75" fill="none" />
+          <path d="M66,60 C82,66 96,84 86,95 C77,102 65,84 62,65 Z" fill="url(#wingPearl)" stroke="#ffffff" stroke-width="0.85" stroke-opacity="0.75" />
+        </g>
+
+        <!-- 날아가는 다리 실루엣 -->
+        <path d="M62,84 C68,96 76,106 84,114" stroke="#fde4d2" stroke-width="3.2" stroke-linecap="round" fill="none" />
+        <path d="M56,86 C60,100 66,110 72,119" stroke="#f7d5be" stroke-width="3" stroke-linecap="round" fill="none" />
+
+        <!-- 꽃잎 겹드레스 -->
+        <path d="M56,56 C49,68 42,84 39,96 C48,93 55,98 63,94 C71,98 79,92 84,86 C75,76 68,65 64,55 Z" fill="url(#dressGrad)" />
+        <path d="M55,62 C50,74 47,84 46,92 M62,62 C64,74 68,84 74,89" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.65" fill="none" />
+        <!-- 허리 별 장식 -->
+        <path d="M54,64 Q60,67 66,63" stroke="#ffe599" stroke-width="2" fill="none" stroke-linecap="round" />
+
+        <!-- 얼굴 (우아한 옆모습) & 목 -->
+        <path d="M58,46 L60,55" stroke="#fce0cc" stroke-width="3.6" stroke-linecap="round" />
+        <path d="M54,36 C49,37 47,42 49,47 C51,50 56,50 60,48 C63,46 64,41 61,37 C59,35 56,35 54,36 Z" fill="#fde5d3" />
+        <!-- 작은 눈과 홍조 -->
+        <circle cx="52.5" cy="42.2" r="1.05" fill="#3a4460" />
+        <circle cx="54.2" cy="44.8" r="1.6" fill="#f7a8a8" opacity="0.48" />
+
+        <!-- 결이 살아있는 금빛 머리카락 -->
+        <path d="M53,35 C58,31 66,34 71,41 C76,47 84,48 92,44 C84,54 73,56 64,50 C63,44 60,39 54,38 Z" fill="url(#hairGold)" />
+        <path d="M62,36 C68,40 74,45 84,45" stroke="#fff7d6" stroke-width="0.9" fill="none" stroke-linecap="round" />
+        <!-- 작은 별 머리핀 -->
+        <polygon points="59,34 60.5,36.8 63.5,37 61.2,39 61.9,42 59,40.3 56.1,42 56.8,39 54.5,37 57.5,36.8" fill="#fff6cc" />
+
+        <!-- 팔과 별빛 지팡이 -->
+        <path d="M56,57 C47,59 40,56 33,51" stroke="#fde2cf" stroke-width="2.9" stroke-linecap="round" fill="none" />
+        <line x1="34" y1="53" x2="18" y2="39" stroke="#ffe7a3" stroke-width="1.7" stroke-linecap="round" />
+        <polygon points="17,32 19,37 24,38.5 19,40 17,45 15,40 10,38.5 15,37" fill="#fffbe0" />
+
+        <!-- 요정이 품에 안은 작은 쪽지 (픽업 후 표시) -->
+        <g id="fairy-carried-note" opacity="0">
+          <rect x="34" y="54" width="18" height="12" rx="2" transform="rotate(-14 43 60)" fill="#fdf1d2" stroke="#b07c3c" stroke-width="0.9" />
+          <path d="M35,56 L43,61 L51,54" fill="none" stroke="#b07c3c" stroke-width="0.8" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- 우주 도착 결과 화면 -->
+    <section id="result-screen" aria-live="polite">
+      <div class="celestial-stage">
+        <canvas id="celestial-canvas" width="496" height="496"></canvas>
+        <div id="celestial-badge" class="celestial-badge">행성</div>
+      </div>
+
+      <div class="narrative-box">
+        <div id="line-arrival" class="n-line n-arrival"></div>
+        <div id="line-desc" class="n-line n-desc"></div>
+        <div id="line-blessing" class="n-line n-blessing"></div>
+        <div id="line-year" class="n-line n-year"></div>
+      </div>
+
+      <div id="result-actions" class="result-actions">
+        <div class="share-row">
+          <button id="save-card-btn" class="sub-action-btn" type="button">결과 카드 저장</button>
+          <button id="share-btn" class="sub-action-btn" type="button">공유하기</button>
+        </div>
+        <button id="retry-btn" type="button">다른 소원을 빌어볼까요?</button>
+      </div>
+    </section>
+
+    <!-- 소원 보관함 모달 -->
+    <div id="vault-modal" aria-hidden="true">
+      <div class="vault-sheet">
+        <div class="vault-header">
+          <h2>우주로 보낸 내 소원들</h2>
+          <button id="vault-close" class="vault-close" type="button" aria-label="닫기">×</button>
+        </div>
+        <div id="vault-list" class="vault-list"></div>
+      </div>
+    </div>
+
+    <!-- 토스트 -->
+    <div id="toast"></div>
+  </div>
+
+  <script>
+    /* ==========================================================
+       1. 천체 데이터 (24종 — 추후 300종까지 동일 스키마로 확장)
+       ========================================================== */
+    const CELESTIAL_BODIES = [
+      {
+        name: '목성', en: 'Jupiter', category: '가스 행성', type: 'jupiter',
+        colors: ['#e8caa4', '#c98e5b', '#a8653f', '#f4dec0'],
+        desc: '태양계에서 가장 거대한 행성,\n수많은 소행성을 막아내는 든든한 수호자',
+        blessing: '다가오는 해에는 이 별의 크기만큼\n넉넉하고 단단한 행운이 당신 곁을 지킬 거예요.',
+        year2027: '크게 흔들리지 않는 2027년이 되길 응원할게요.'
+      },
+      {
+        name: '토성', en: 'Saturn', category: '고리 행성', type: 'saturn',
+        colors: ['#f3dfb6', '#d8b77d', '#b8925a', '#f7e9cb'],
+        desc: '수억 개의 얼음 조각이 모여\n가장 우아한 고리를 두른 태양계의 보석',
+        blessing: '지금까지 쌓아온 작은 노력들이 하나로 이어져\n눈부신 빛의 고리를 완성하게 될 거예요.',
+        year2027: '당신만의 빛이 고요히 빛나는 2027년이길 바라요.'
+      },
+      {
+        name: '달', en: 'The Moon', category: '지구의 위성', type: 'moon',
+        colors: ['#e9edf2', '#b9c2cf', '#8c96a6', '#f7f9fc'],
+        desc: '가장 가까운 곳에서 밤마다 지구를 비추며\n밀물과 썰물의 리듬을 지켜주는 오랜 친구',
+        blessing: '어두운 밤이 찾아와도 길을 잃지 않도록\n부드럽고 다정한 빛이 늘 발끝을 밝혀줄 거예요.',
+        year2027: '마음이 편안하고 고요한 2027년이 되길 바라요.'
+      },
+      {
+        name: '시리우스', en: 'Sirius', category: '청백색 항성', type: 'star',
+        colors: ['#ffffff', '#cce8ff', '#6cb6ff'],
+        desc: '겨울밤 남쪽 하늘에서 가장 찬란하게 빛나는\n밤하늘 최고의 1등성',
+        blessing: '어디에 서 있든 당신의 진심과 재능이\n가장 먼저 눈에 띄며 선명하게 빛나게 될 거예요.',
+        year2027: '당신이 주인공이 되는 2027년을 응원할게요.'
+      },
+      {
+        name: '베텔기우스', en: 'Betelgeuse', category: '적색 초거성', type: 'star',
+        colors: ['#fff2cc', '#ff8d4d', '#c93318'],
+        desc: '오리온의 어깨에서 붉고 따뜻하게 타오르는\n태양보다 수백 배 거대한 겨울의 별',
+        blessing: '식지 않는 열정과 따뜻한 온기가\n당신이 향하는 모든 길 위에 풍성히 피어날 거예요.',
+        year2027: '가슴 뛰는 일들로 가득한 2027년이길 바라요.'
+      },
+      {
+        name: '북극성', en: 'Polaris', category: '길잡이 항성', type: 'star',
+        colors: ['#ffffff', '#fff0c4', '#ffd06b'],
+        desc: '계절이 바뀌어도 한자리를 묵묵히 지키며\n오래전부터 여행자의 나침반이 되어준 별',
+        blessing: '망설여지는 갈림길 앞에서도 흔들리지 않고\n가장 옳은 방향을 알아보는 눈이 생길 거예요.',
+        year2027: '원하는 목적지에 닿는 2027년이 되길 바라요.'
+      },
+      {
+        name: '화성', en: 'Mars', category: '암석 행성', type: 'mars',
+        colors: ['#e07a52', '#b54b2b', '#7d2f1a', '#f2b89b'],
+        desc: '붉은 대지 위에 태양계에서 가장 높은 산을 품은\n도전과 개척의 상징',
+        blessing: '두려워하던 문 너머로 한 걸음 내디딜 때\n생각보다 훨씬 넓은 새 세상이 열리게 될 거예요.',
+        year2027: '용기 있는 시작이 결실 맺는 2027년을 응원해요.'
+      },
+      {
+        name: '유로파', en: 'Europa', category: '얼음 위성', type: 'europa',
+        colors: ['#f0f5fa', '#c2d4e6', '#9c6e58', '#ffffff'],
+        desc: '매끄러운 얼음 지각 아래 깊은 바다를 품어\n생명의 가능성을 간직한 목성의 위성',
+        blessing: '겉으로 보기엔 조용한 시간 속에서도\n당신 안의 깊은 가능성이 서서히 깨어나게 될 거예요.',
+        year2027: '기분 좋은 반전이 찾아오는 2027년이길 바라요.'
+      },
+      {
+        name: '명왕성', en: 'Pluto', category: '왜행성', type: 'pluto',
+        colors: ['#e8d4c3', '#b8947d', '#6e4e42', '#f7ece1'],
+        desc: '태양계 가장 먼 외곽에서 커다란 하트 무늬를 품고\n묵묵히 자신의 궤도를 도는 작은 별',
+        blessing: '남들의 속도와 조금 달라도 괜찮다는 믿음이\n가장 나답고 사랑스러운 결실로 돌아올 거예요.',
+        year2027: '스스로를 더 아껴주는 2027년이 되길 바라요.'
+      },
+      {
+        name: '오리온 대성운', en: 'Orion Nebula', category: '발광 성운', type: 'nebula',
+        colors: ['#ff94c2', '#8f7cff', '#54c8ff'],
+        desc: '수천 개의 아기 별들이 지금 이 순간에도\n새롭게 태어나고 있는 거대한 우주의 요람',
+        blessing: '오래 품어온 꿈들이 마침내 형태를 갖추며\n설레는 첫숨을 내쉬기 시작할 거예요.',
+        year2027: '새로운 시작이 반짝이는 2027년을 응원할게요.'
+      },
+      {
+        name: '안드로메다 은하', en: 'Andromeda Galaxy', category: '나선 은하', type: 'galaxy',
+        colors: ['#fff4d6', '#b7ccff', '#6c79c9'],
+        desc: '1조 개의 별이 거대한 소용돌이를 이루며\n우리 은하를 향해 다가오는 이웃 은하',
+        blessing: '상상하지 못했던 크기의 인연과 기회가\n먼 곳에서부터 당신을 향해 다가오고 있을 거예요.',
+        year2027: '시야가 한층 넓어지는 2027년이길 바라요.'
+      },
+      {
+        name: '핼리 혜성', en: 'Halley’s Comet', category: '단주기 혜성', type: 'comet',
+        colors: ['#ffffff', '#9be2ff', '#4b86ff'],
+        desc: '76년마다 태양을 찾아와 긴 빛의 꼬리를 남기며\n오래도록 잊히지 않는 순간을 선물하는 혜성',
+        blessing: '평범한 일상 사이로 평생 기억에 남을\n기적처럼 선명한 행운의 순간이 찾아올 거예요.',
+        year2027: '잊지 못할 기쁨이 찾아오는 2027년이길 바라요.'
+      },
+      {
+        name: '베가', en: 'Vega', category: '청백색 항성', type: 'star',
+        colors: ['#ffffff', '#b8e0ff', '#649dff'],
+        desc: '여름밤 은하수 가에서 맑은 푸른빛을 뿜어내는\n거문고자리의 가장 밝은 직녀성',
+        blessing: '간절히 기다려온 소식과 소중한 인연이\n은하수를 건너 당신 곁에 닿게 될 거예요.',
+        year2027: '기다리던 좋은 소식이 닿는 2027년을 응원해요.'
+      },
+      {
+        name: '아크투루스', en: 'Arcturus', category: '오렌지 거성', type: 'star',
+        colors: ['#fff4d4', '#ffb861', '#d96b27'],
+        desc: '봄밤의 하늘을 따뜻한 호박빛으로 물들이며\n북쪽 하늘에서 가장 밝게 빛나는 목동자리의 별',
+        blessing: '긴 겨울을 지나온 당신의 마음에\n가장 먼저 포근한 봄바람 같은 안도가 찾아올 거예요.',
+        year2027: '따뜻한 웃음이 많아지는 2027년이 되길 바라요.'
+      },
+      {
+        name: '플레이아데스 성단', en: 'Pleiades', category: '산개 성단', type: 'nebula',
+        colors: ['#d6eeff', '#7bb8ff', '#4e74e6'],
+        desc: '푸른 성간 안개 속에서 일곱 자매 별이\n서로의 빛을 나누며 함께 반짝이는 별무리',
+        blessing: '혼자 감당하지 않아도 곁에서 힘을 보태줄\n다정하고 든든한 사람들이 함께해 줄 거예요.',
+        year2027: '좋은 사람들과 함께 빛나는 2027년이길 바라요.'
+      },
+      {
+        name: '해왕성', en: 'Neptune', category: '얼음 거대 행성', type: 'neptune',
+        colors: ['#5b8cff', '#2b54c4', '#162f80', '#96bfff'],
+        desc: '태양계 가장 끝에서 깊고 신비로운 코발트빛으로\n고요히 자전하는 푸른 바다의 행성',
+        blessing: '소란스러운 바깥세상 속에서도\n당신만의 깊고 단단한 평온을 지킬 수 있을 거예요.',
+        year2027: '흔들리지 않는 평온이 깃든 2027년을 응원해요.'
+      },
+      {
+        name: '안타레스', en: 'Antares', category: '적색 초거성', type: 'star',
+        colors: ['#ffebd4', '#ff6f47', '#a81c14'],
+        desc: '전갈자리의 심장에서 붉은 보석처럼 맥박 치며\n여름 밤하늘의 중심을 잡아주는 거대한 별',
+        blessing: '망설이던 마음의 중심이 단단히 서면서\n원하는 일에 온전히 몰입할 힘이 생길 거예요.',
+        year2027: '단단한 자신감이 자라나는 2027년이길 바라요.'
+      },
+      {
+        name: '스피카', en: 'Spica', category: '청백색 쌍성', type: 'star',
+        colors: ['#ffffff', '#c7e3ff', '#6c9eff'],
+        desc: '두 개의 푸른 별이 서로를 감싸 안고 춤추듯 돌며\n풍요로운 수확을 알리는 처녀자리의 별',
+        blessing: '그동안 묵묵히 뿌려둔 씨앗들이\n기대 이상의 풍성한 열매로 보답해 줄 거예요.',
+        year2027: '노력의 결실을 넉넉히 거두는 2027년을 응원해요.'
+      },
+      {
+        name: '고리 성운', en: 'Ring Nebula', category: '행성상 성운', type: 'ringnebula',
+        colors: ['#7cf2e8', '#ffcf70', '#ff6e9c'],
+        desc: '별이 마지막 숨결로 빚어낸 영롱한 빛의 고리가\n우주 한가운데 신비롭게 떠 있는 성운',
+        blessing: '지나간 아쉬움은 아름다운 마무리로 남고\n더 맑고 가벼운 다음 장이 펼쳐지게 될 거예요.',
+        year2027: '새로운 챕터가 근사하게 열리는 2027년이길 바라요.'
+      },
+      {
+        name: '소용돌이 은하', en: 'Whirlpool Galaxy', category: '나선 은하', type: 'galaxy',
+        colors: ['#fff2e0', '#d4b8ff', '#6d94ff'],
+        desc: '완벽한 나선팔을 펼치며 우주 공간에\n화려한 빛의 춤을 그려내는 사냥개자리의 은하',
+        blessing: '복잡하게 얽혀 보이던 일들이\n자연스러운 흐름을 타고 조화롭게 풀려나갈 거예요.',
+        year2027: '모든 흐름이 순조롭게 이어지는 2027년이길 바라요.'
+      },
+      {
+        name: '금성', en: 'Venus', category: '지구형 행성', type: 'venus',
+        colors: ['#fff2cc', '#e8c484', '#c99755', '#fff9e6'],
+        desc: '해가 뜨기 전 가장 먼저, 해가 진 뒤 가장 밝게\n하늘을 수놓는 새벽과 저녁의 샛별',
+        blessing: '하루의 시작과 끝마다 작은 설렘과\n기분 좋은 우연들이 당신을 반겨줄 거예요.',
+        year2027: '일상이 반짝이는 순간들로 채워지길 바라요.'
+      },
+      {
+        name: '리겔', en: 'Rigel', category: '청색 초거성', type: 'star',
+        colors: ['#ffffff', '#a8dcff', '#4888ff'],
+        desc: '오리온의 발끝에서 태양보다 수만 배 밝은 빛을\n맑고 투명하게 쏘아 올리는 청색 초거성',
+        blessing: '당신이 내딛는 발걸음마다\n맑은 영감과 명쾌한 해답이 함께 따라올 거예요.',
+        year2027: '막힘없이 앞으로 나아가는 2027년을 응원할게요.'
+      },
+      {
+        name: '독수리 성운', en: 'Eagle Nebula', category: '발광 성운', type: 'nebula',
+        colors: ['#ffd08a', '#e87a90', '#6384e8'],
+        desc: '‘창조의 기둥’이라 불리는 장엄한 성간 구름 속에서\n새로운 별들이 솟아오르는 성운',
+        blessing: '당신만의 독창적인 생각과 감각이\n빛을 발하며 멋진 결과물로 태어나게 될 거예요.',
+        year2027: '당신의 빛나는 아이디어가 꽃피는 2027년이길 바라요.'
+      },
+      {
+        name: '포말하우트', en: 'Fomalhaut', category: '주계열 항성', type: 'star',
+        colors: ['#ffffff', '#e6f2ff', '#9ec5ff'],
+        desc: '가을 남쪽 하늘에서 홀로 고고하게 빛나며\n먼지 원반을 두른 고독하지만 품격 있는 1등성',
+        blessing: '남의 시선에 흔들리지 않는 단단한 취향과 품격이\n당신을 가장 빛나는 자리로 이끌어줄 거예요.',
+        year2027: '나다운 속도로 찬란히 빛나는 2027년이길 바라요.'
+      }
+    ];
+
+    /* ==========================================================
+       2. Web Audio API 감성 사운드 엔진
+          - 겨울 오르골 / 양피지 사각거림 / 요정 차임벨 / 우주 오케스트라
+       ========================================================== */
+    const SoundEngine = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let enabled = true;
+      let mode = 'idle'; // 'winter' | 'space' | 'idle'
+      let musicBoxTimer = null;
+      let spaceTimer = null;
+      let spaceNodes = [];
+      let reverbNode = null;
+
+      function createReverb(audioCtx) {
+        const len = audioCtx.sampleRate * 3.4;
+        const impulse = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            const decay = Math.pow(1 - i / len, 2.6);
+            data[i] = (Math.random() * 2 - 1) * decay * 0.45;
+          }
+        }
+        const conv = audioCtx.createConvolver();
+        conv.buffer = impulse;
+        return conv;
+      }
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = enabled ? 0.85 : 0;
+          masterGain.connect(ctx.destination);
+          reverbNode = createReverb(ctx);
+          const wetGain = ctx.createGain();
+          wetGain.gain.value = 0.48;
+          reverbNode.connect(wetGain);
+          wetGain.connect(masterGain);
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      }
+
+      function setEnabled(val) {
+        enabled = val;
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(enabled ? 0.85 : 0, ctx.currentTime, 0.08);
+        }
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      function stopAllLoops() {
+        if (musicBoxTimer) { clearInterval(musicBoxTimer); musicBoxTimer = null; }
+        if (spaceTimer) { clearInterval(spaceTimer); spaceTimer = null; }
+        spaceNodes.forEach(n => {
+          try { n.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.6); } catch (e) {}
+        });
+        spaceNodes = [];
+      }
+
+      // 겨울 눈밭 오르골
+      function startWinterMusicBox() {
+        init();
+        if (!ctx || mode === 'winter') return;
+        stopAllLoops();
+        mode = 'winter';
+
+        // 서정적인 Fmaj7 계열 오르골 멜로디 (Hz)
+        const notes = [
+          523.25, 659.25, 698.46, 880.00, 783.99, 659.25,
+          587.33, 698.46, 880.00, 1046.50, 880.00, 783.99,
+          659.25, 587.33, 523.25, 659.25
+        ];
+        let step = 0;
+
+        const playBell = (freq) => {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const overtone = ctx.createOscillator();
+          const g = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          overtone.type = 'triangle';
+          overtone.frequency.setValueAtTime(freq * 2, now);
+
+          const ovGain = ctx.createGain();
+          ovGain.gain.setValueAtTime(0.14, now);
+          ovGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.068, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 2.1);
+
+          osc.connect(g);
+          overtone.connect(ovGain);
+          ovGain.connect(g);
+          g.connect(masterGain);
+          if (reverbNode) g.connect(reverbNode);
+
+          osc.start(now);
+          overtone.start(now);
+          osc.stop(now + 2.2);
+          overtone.stop(now + 2.2);
+        };
+
+        playBell(notes[0]);
+        step = 1;
+        musicBoxTimer = setInterval(() => {
+          if (mode !== 'winter') return;
+          playBell(notes[step % notes.length]);
+          step++;
+        }, 980);
+      }
+
+      // 양피지 펼치고 접히는 사각거림
+      function playPaperRustle(duration = 0.34) {
+        init();
+        if (!ctx || !enabled) return;
+        const now = ctx.currentTime;
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env * 0.6;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1650, now);
+        filter.frequency.linearRampToValueAtTime(2400, now + duration);
+        filter.Q.value = 1.6;
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.15, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(masterGain);
+        src.start(now);
+      }
+
+      // 요정 도착 & 상승 별가루 차임벨
+      function playFairyChimes(longAscent = false) {
+        init();
+        if (!ctx || !enabled) return;
+        const scale = [783.99, 987.77, 1174.66, 1318.51, 1567.98, 1975.53, 2349.32];
+        const count = longAscent ? 18 : 7;
+        const interval = longAscent ? 230 : 95;
+
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            if (!ctx || !enabled) return;
+            const now = ctx.currentTime;
+            const freq = scale[(i + (longAscent ? Math.floor(Math.random() * 2) : 0)) % scale.length];
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.055, now + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0006, now + 1.5);
+            osc.connect(g);
+            g.connect(masterGain);
+            if (reverbNode) g.connect(reverbNode);
+            osc.start(now);
+            osc.stop(now + 1.6);
+          }, i * interval);
+        }
+      }
+
+      // 웅장하고 감성적인 우주 오케스트라 사운드트랙
+      // 진행: Dbmaj9 -> Fm9 -> Ebm9 -> Ab13sus4 -> Bbm9 -> Gbmaj9
+      function startSpaceOrchestra() {
+        init();
+        if (!ctx) return;
+        stopAllLoops();
+        mode = 'space';
+
+        const progression = [
+          { bass: 69.30, pad: [138.59, 207.65, 261.63, 311.13, 349.23], melody: [554.37, 622.25, 830.61, 698.46] }, // Dbmaj9
+          { bass: 87.31, pad: [174.61, 207.65, 261.63, 311.13, 392.00], melody: [622.25, 698.46, 783.99, 622.25] }, // Fm9
+          { bass: 77.78, pad: [155.56, 185.00, 233.08, 277.18, 349.23], melody: [554.37, 698.46, 622.25, 466.16] }, // Ebm9
+          { bass: 103.83, pad: [207.65, 277.18, 311.13, 349.23, 415.30], melody: [554.37, 622.25, 698.46, 830.61] }, // Ab13sus4
+          { bass: 58.27, pad: [116.54, 174.61, 207.65, 261.63, 349.23], melody: [830.61, 698.46, 622.25, 523.25] }, // Bbm9
+          { bass: 92.50, pad: [185.00, 233.08, 277.18, 349.23, 415.30], melody: [698.46, 622.25, 554.37, 466.16] }  // Gbmaj9
+        ];
+
+        let chordIdx = 0;
+
+        const playChord = (chord) => {
+          if (!ctx || mode !== 'space') return;
+          const now = ctx.currentTime;
+          const barLen = 5.4;
+
+          // 깊은 서브 베이스
+          const bassOsc = ctx.createOscillator();
+          const bassFilter = ctx.createBiquadFilter();
+          const bassGain = ctx.createGain();
+          bassOsc.type = 'triangle';
+          bassOsc.frequency.setValueAtTime(chord.bass, now);
+          bassFilter.type = 'lowpass';
+          bassFilter.frequency.setValueAtTime(190, now);
+          bassGain.gain.setValueAtTime(0.0001, now);
+          bassGain.gain.linearRampToValueAtTime(0.14, now + 1.4);
+          bassGain.gain.setValueAtTime(0.12, now + barLen - 1.4);
+          bassGain.gain.exponentialRampToValueAtTime(0.0005, now + barLen + 0.4);
+          bassOsc.connect(bassFilter);
+          bassFilter.connect(bassGain);
+          bassGain.connect(masterGain);
+          bassOsc.start(now);
+          bassOsc.stop(now + barLen + 0.5);
+          spaceNodes.push(bassGain);
+
+          // 숨 쉬는 오케스트라 스트링 패드
+          chord.pad.forEach((freq, idx) => {
+            [-3.5, 3.5].forEach((detune) => {
+              const osc = ctx.createOscillator();
+              const filt = ctx.createBiquadFilter();
+              const g = ctx.createGain();
+
+              osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+              osc.frequency.setValueAtTime(freq, now);
+              osc.detune.setValueAtTime(detune, now);
+
+              filt.type = 'lowpass';
+              filt.frequency.setValueAtTime(420, now);
+              filt.frequency.linearRampToValueAtTime(1150, now + barLen * 0.52);
+              filt.frequency.linearRampToValueAtTime(480, now + barLen);
+
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(0.022, now + 1.6);
+              g.gain.setValueAtTime(0.019, now + barLen - 1.4);
+              g.gain.exponentialRampToValueAtTime(0.0004, now + barLen + 0.5);
+
+              osc.connect(filt);
+              filt.connect(g);
+              g.connect(masterGain);
+              if (reverbNode) g.connect(reverbNode);
+
+              osc.start(now);
+              osc.stop(now + barLen + 0.6);
+              spaceNodes.push(g);
+            });
+          });
+
+          // 감성 피아노 & 셀레스타 멜로디
+          chord.melody.forEach((mFreq, mIdx) => {
+            const startAt = now + 0.45 + mIdx * 1.18;
+            const osc = ctx.createOscillator();
+            const harm = ctx.createOscillator();
+            const g = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(mFreq, startAt);
+            harm.type = 'triangle';
+            harm.frequency.setValueAtTime(mFreq * 2, startAt);
+
+            const hGain = ctx.createGain();
+            hGain.gain.setValueAtTime(0.12, startAt);
+            hGain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.6);
+
+            g.gain.setValueAtTime(0.0001, startAt);
+            g.gain.linearRampToValueAtTime(0.058, startAt + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0007, startAt + 2.6);
+
+            osc.connect(g);
+            harm.connect(hGain);
+            hGain.connect(g);
+            g.connect(masterGain);
+            if (reverbNode) g.connect(reverbNode);
+
+            osc.start(startAt);
+            harm.start(startAt);
+            osc.stop(startAt + 2.7);
+            harm.stop(startAt + 2.7);
+          });
+        };
+
+        playChord(progression[0]);
+        chordIdx = 1;
+        spaceTimer = setInterval(() => {
+          if (mode !== 'space') return;
+          playChord(progression[chordIdx % progression.length]);
+          chordIdx++;
+        }, 5100);
+      }
+
+      return {
+        init,
+        setEnabled,
+        isEnabled,
+        startWinterMusicBox,
+        playPaperRustle,
+        playFairyChimes,
+        startSpaceOrchestra
+      };
+    })();
+
+    /* ==========================================================
+       3. 배경 캔버스 (눈송이 + 우주 별빛 + 요정 별가루 파티클)
+       ========================================================== */
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let W = 0, H = 0;
+    let scenePhase = 'winter'; // 'winter' | 'ascending' | 'space'
+    let starOpacity = 0;
+    let snowOpacity = 1;
+
+    const snowflakes = [];
+    const bgStars = [];
+    const sparkles = [];
+
+    function resizeCanvas() {
+      const rect = document.getElementById('app').getBoundingClientRect();
+      W = rect.width;
+      H = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgCanvas.width = W * dpr;
+      bgCanvas.height = H * dpr;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initParticles() {
+      snowflakes.length = 0;
+      for (let i = 0; i < 62; i++) {
+        snowflakes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 1.2 + Math.random() * 2.8,
+          vy: 0.45 + Math.random() * 0.9,
+          vx: (Math.random() - 0.5) * 0.45,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      bgStars.length = 0;
+      for (let i = 0; i < 145; i++) {
+        const tint = Math.random();
+        bgStars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 0.5 + Math.random() * 1.65,
+          alpha: 0.25 + Math.random() * 0.75,
+          twinkle: 0.008 + Math.random() * 0.025,
+          phase: Math.random() * Math.PI * 2,
+          color: tint > 0.82 ? '#ffe9be' : tint > 0.65 ? '#c7e3ff' : '#ffffff'
+        });
+      }
+    }
+
+    function spawnSparkle(x, y, count = 2) {
+      for (let i = 0; i < count; i++) {
+        sparkles.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: 0.2 + Math.random() * 1.1,
+          r: 1.1 + Math.random() * 2.4,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.022,
+          color: Math.random() > 0.4 ? '#fff4c4' : '#c9e6ff'
+        });
+      }
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, W, H);
+
+      if (scenePhase === 'winter') {
+        snowOpacity = Math.min(1, snowOpacity + 0.03);
+        starOpacity = Math.max(0, starOpacity - 0.04);
+      } else if (scenePhase === 'ascending') {
+        snowOpacity = Math.max(0, snowOpacity - 0.015);
+        starOpacity = Math.min(1, starOpacity + 0.008);
+      } else if (scenePhase === 'space') {
+        snowOpacity = 0;
+        starOpacity = Math.min(1, starOpacity + 0.02);
+      }
+
+      // 눈송이
+      if (snowOpacity > 0.01) {
+        bgCtx.save();
+        snowflakes.forEach(s => {
+          s.phase += 0.015;
+          s.x += s.vx + Math.sin(s.phase) * 0.28;
+          s.y += s.vy + (scenePhase === 'ascending' ? 4.5 : 0);
+          if (s.y > H + 10) { s.y = -8; s.x = Math.random() * W; }
+          if (s.x < -10) s.x = W + 10;
+          if (s.x > W + 10) s.x = -10;
+
+          bgCtx.beginPath();
+          bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          bgCtx.fillStyle = `rgba(255, 255, 255, ${0.78 * snowOpacity})`;
+          bgCtx.fill();
+        });
+        bgCtx.restore();
+      }
+
+      // 우주 별빛
+      if (starOpacity > 0.01) {
+        bgCtx.save();
+        bgStars.forEach(st => {
+          st.phase += st.twinkle;
+          if (scenePhase === 'ascending') {
+            st.y += 2.6;
+            if (st.y > H) { st.y = -4; st.x = Math.random() * W; }
+          }
+          const a = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(st.phase))) * st.alpha * starOpacity;
+          bgCtx.globalAlpha = a;
+          bgCtx.fillStyle = st.color;
+          bgCtx.beginPath();
+          bgCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        });
+        bgCtx.restore();
+      }
+
+      // 요정 별가루
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+        bgCtx.save();
+        bgCtx.globalAlpha = sp.life;
+        bgCtx.fillStyle = sp.color;
+        bgCtx.shadowBlur = 8;
+        bgCtx.shadowColor = sp.color;
+        bgCtx.beginPath();
+        bgCtx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2);
+        bgCtx.fill();
+        bgCtx.restore();
+      }
+
+      requestAnimationFrame(animateBg);
+    }
+
+    /* ==========================================================
+       4. 초정밀 천체 캔버스 렌더러 (달 크레이터, 토성 고리, 성운, 은하 등)
+       ========================================================== */
+    const celCanvas = document.getElementById('celestial-canvas');
+    const celCtx = celCanvas.getContext('2d');
+    let activeBody = null;
+    let celTime = 0;
+    let celAnimId = null;
+
+    // 결정론적 난수 (천체 지형이 흔들리지 않게)
+    function seededRandom(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    // 달 크레이터 & 바다 데이터 사전 생성
+    const MOON_MARIA = [
+      { lon: -0.55, lat: 0.25, rx: 0.34, ry: 0.28 },
+      { lon: 0.15, lat: 0.32, rx: 0.26, ry: 0.22 },
+      { lon: 0.58, lat: 0.05, rx: 0.28, ry: 0.32 },
+      { lon: -0.22, lat: -0.18, rx: 0.22, ry: 0.2 },
+      { lon: 1.45, lat: 0.12, rx: 0.32, ry: 0.25 },
+      { lon: 2.3, lat: -0.15, rx: 0.3, ry: 0.24 },
+      { lon: -1.8, lat: 0.22, rx: 0.29, ry: 0.22 }
+    ];
+    const MOON_CRATERS = (() => {
+      const rnd = seededRandom(2027);
+      const list = [];
+      for (let i = 0; i < 48; i++) {
+        list.push({
+          lon: rnd() * Math.PI * 2,
+          lat: (rnd() - 0.5) * 1.42,
+          r: 0.03 + Math.pow(rnd(), 2.2) * 0.12,
+          peak: rnd() > 0.65
+        });
+      }
+      return list;
+    })();
+
+    function drawCelestial(ctx, body, size, t) {
+      ctx.clearRect(0, 0, size, size);
+      const cx = size / 2;
+      const cy = size / 2;
+      const R = size * 0.295;
+
+      // 은은한 우주 후광
+      const aura = ctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, size * 0.48);
+      aura.addColorStop(0, body.colors[1] + '44');
+      aura.addColorStop(0.6, body.colors[0] + '14');
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, size, size);
+
+      if (body.type === 'moon') {
+        drawMoon(ctx, cx, cy, R, t);
+      } else if (body.type === 'saturn') {
+        drawSaturn(ctx, cx, cy, R, body, t);
+      } else if (body.type === 'jupiter' || body.type === 'neptune' || body.type === 'venus') {
+        drawGasPlanet(ctx, cx, cy, R, body, t);
+      } else if (body.type === 'mars' || body.type === 'europa' || body.type === 'pluto') {
+        drawRockyWorld(ctx, cx, cy, R, body, t);
+      } else if (body.type === 'star') {
+        drawStar(ctx, cx, cy, R, body, t);
+      } else if (body.type === 'nebula' || body.type === 'ringnebula') {
+        drawNebula(ctx, cx, cy, R, body, t);
+      } else if (body.type === 'galaxy') {
+        drawGalaxy(ctx, cx, cy, R, body, t);
+      } else if (body.type === 'comet') {
+        drawComet(ctx, cx, cy, R, body, t);
+      }
+    }
+
+    function drawMoon(ctx, cx, cy, R, t) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+
+      // 기본 달 표면 그라데이션
+      const base = ctx.createRadialGradient(cx - R * 0.32, cy - R * 0.32, R * 0.1, cx, cy, R * 1.15);
+      base.addColorStop(0, '#f5f7fa');
+      base.addColorStop(0.55, '#cfd6e0');
+      base.addColorStop(0.85, '#8f98a6');
+      base.addColorStop(1, '#58606e');
+      ctx.fillStyle = base;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      const rot = t * 0.14;
+
+      // 현무암 바다 (Maria)
+      MOON_MARIA.forEach(m => {
+        const angle = m.lon + rot;
+        const vis = Math.cos(angle);
+        if (vis < -0.2) return;
+        const px = cx + Math.sin(angle) * Math.cos(m.lat) * R;
+        const py = cy + Math.sin(m.lat) * R;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(Math.max(0.25, vis), 1);
+        const mg = ctx.createRadialGradient(0, 0, 2, 0, 0, m.rx * R);
+        mg.addColorStop(0, 'rgba(92, 100, 114, 0.48)');
+        mg.addColorStop(0.7, 'rgba(104, 112, 126, 0.25)');
+        mg.addColorStop(1, 'rgba(104, 112, 126, 0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, m.rx * R, m.ry * R, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 티코 크레이터 방사형 분출물
+      const tychoLon = 0.25 + rot;
+      if (Math.cos(tychoLon) > 0) {
+        const tx = cx + Math.sin(tychoLon) * Math.cos(0.68) * R;
+        const ty = cy + Math.sin(0.68) * R;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 1.6;
+        for (let k = 0; k < 10; k++) {
+          const a = (k / 10) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(tx + Math.cos(a) * R * 0.55, ty + Math.sin(a) * R * 0.55);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 48개 입체 크레이터 (어두운 내부 + 밝은 햇빛 림 + 중앙봉)
+      MOON_CRATERS.forEach(c => {
+        const angle = c.lon + rot;
+        const cosA = Math.cos(angle);
+        if (cosA <= 0.05) return;
+        const px = cx + Math.sin(angle) * Math.cos(c.lat) * R;
+        const py = cy + Math.sin(c.lat) * R;
+        const cr = c.r * R;
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(Math.max(0.28, cosA), 1);
+
+        // 바깥 밝은 테두리
+        ctx.beginPath();
+        ctx.arc(cr * 0.08, cr * 0.08, cr, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.fill();
+
+        // 어두운 내부 움푹함
+        const cg = ctx.createRadialGradient(-cr * 0.25, -cr * 0.25, cr * 0.1, 0, 0, cr);
+        cg.addColorStop(0, 'rgba(72, 79, 92, 0.52)');
+        cg.addColorStop(0.7, 'rgba(130, 138, 152, 0.28)');
+        cg.addColorStop(1, 'rgba(235, 240, 248, 0.42)');
+        ctx.beginPath();
+        ctx.arc(0, 0, cr * 0.92, 0, Math.PI * 2);
+        ctx.fillStyle = cg;
+        ctx.fill();
+
+        // 중앙봉
+        if (c.peak && cr > 7) {
+          ctx.beginPath();
+          ctx.arc(0, 0, cr * 0.18, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(245, 248, 255, 0.55)';
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // 입체 터미네이터(밤낮 경계 음영)
+      const shade = ctx.createRadialGradient(cx - R * 0.36, cy - R * 0.28, R * 0.3, cx + R * 0.2, cy + R * 0.2, R * 1.25);
+      shade.addColorStop(0, 'rgba(255,255,255,0)');
+      shade.addColorStop(0.68, 'rgba(20,26,40,0.18)');
+      shade.addColorStop(1, 'rgba(8,12,24,0.72)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
+    }
+
+    function drawSaturn(ctx, cx, cy, R, body, t) {
+      const tilt = -0.34;
+      // 뒤쪽 고리
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+      ctx.beginPath();
+      ctx.rect(-R * 2.4, -R * 1.2, R * 4.8, R * 1.2);
+      ctx.clip();
+      drawSaturnRings(ctx, R);
+      ctx.restore();
+
+      // 토성 본체
+      drawGasPlanet(ctx, cx, cy, R * 0.88, body, t);
+
+      // 앞쪽 고리
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+      ctx.beginPath();
+      ctx.rect(-R * 2.4, 0, R * 4.8, R * 1.2);
+      ctx.clip();
+      drawSaturnRings(ctx, R);
+      ctx.restore();
+    }
+
+    function drawSaturnRings(ctx, R) {
+      const bands = [
+        { rx: R * 1.98, ry: R * 0.58, w: 12, color: 'rgba(235, 212, 168, 0.58)' },
+        { rx: R * 1.78, ry: R * 0.52, w: 6, color: 'rgba(18, 22, 36, 0.52)' }, // 카시니 간극
+        { rx: R * 1.56, ry: R * 0.45, w: 18, color: 'rgba(246, 228, 188, 0.78)' },
+        { rx: R * 1.28, ry: R * 0.37, w: 10, color: 'rgba(196, 168, 128, 0.38)' }
+      ];
+      bands.forEach(b => {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, b.rx, b.ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = b.w;
+        ctx.stroke();
+      });
+    }
+
+    function drawGasPlanet(ctx, cx, cy, R, body, t) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+
+      const bg = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
+      bg.addColorStop(0, body.colors[3]);
+      bg.addColorStop(0.25, body.colors[0]);
+      bg.addColorStop(0.55, body.colors[1]);
+      bg.addColorStop(0.8, body.colors[2]);
+      bg.addColorStop(1, body.colors[0]);
+      ctx.fillStyle = bg;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      // 흐르는 대기 줄무늬
+      for (let i = -5; i <= 5; i++) {
+        const y = cy + i * (R * 0.17);
+        ctx.beginPath();
+        for (let x = cx - R - 10; x <= cx + R + 10; x += 14) {
+          const wave = Math.sin((x - cx) * 0.03 + t * 0.8 + i) * 3.5;
+          if (x === cx - R - 10) ctx.moveTo(x, y + wave);
+          else ctx.lineTo(x, y + wave);
+        }
+        ctx.strokeStyle = i % 2 === 0 ? body.colors[3] + '55' : body.colors[2] + '50';
+        ctx.lineWidth = R * 0.11;
+        ctx.stroke();
+      }
+
+      // 목성 대적점
+      if (body.type === 'jupiter') {
+        const spotX = cx + Math.sin(t * 0.35) * R * 0.65;
+        const spotY = cy + R * 0.24;
+        if (Math.cos(t * 0.35) > -0.25) {
+          const sg = ctx.createRadialGradient(spotX, spotY, 2, spotX, spotY, R * 0.24);
+          sg.addColorStop(0, '#d95c38');
+          sg.addColorStop(0.65, '#b84327cc');
+          sg.addColorStop(1, 'rgba(184, 67, 39, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.ellipse(spotX, spotY, R * 0.24, R * 0.14, -0.08, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 3D 구면 음영 & 대기 림 라이트
+      const shade = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.32, R * 0.2, cx + R * 0.15, cy + R * 0.15, R * 1.2);
+      shade.addColorStop(0, 'rgba(255,255,255,0.16)');
+      shade.addColorStop(0.65, 'rgba(10,16,32,0.12)');
+      shade.addColorStop(1, 'rgba(6,10,24,0.74)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
+    }
+
+    function drawRockyWorld(ctx, cx, cy, R, body, t) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+
+      const base = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R * 1.15);
+      base.addColorStop(0, body.colors[3]);
+      base.addColorStop(0.5, body.colors[0]);
+      base.addColorStop(1, body.colors[2]);
+      ctx.fillStyle = base;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      const rot = t * 0.22;
+
+      if (body.type === 'mars') {
+        // 화성 어두운 지대 & 극관
+        ctx.fillStyle = 'rgba(105, 36, 20, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(cx + Math.sin(rot) * R * 0.45, cy + R * 0.08, R * 0.45, R * 0.2, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        // 북극관
+        ctx.fillStyle = 'rgba(255, 250, 246, 0.82)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - R * 0.9, R * 0.44, R * 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (body.type === 'europa') {
+        // 유로파 붉은 얼음 균열 (Lineae)
+        ctx.strokeStyle = 'rgba(164, 108, 86, 0.52)';
+        ctx.lineWidth = 2.1;
+        for (let i = 0; i < 8; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx - R, cy - R * 0.6 + i * 26);
+          ctx.quadraticCurveTo(cx + Math.sin(rot + i) * 35, cy - R * 0.3 + i * 18, cx + R, cy - R * 0.5 + i * 24);
+          ctx.stroke();
+        }
+      } else if (body.type === 'pluto') {
+        // 명왕성 하트 무늬 (Tombaugh Regio)
+        const hx = cx + Math.sin(rot) * R * 0.4;
+        if (Math.cos(rot) > -0.1) {
+          ctx.save();
+          ctx.translate(hx, cy + R * 0.08);
+          ctx.fillStyle = 'rgba(248, 238, 226, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(0, R * 0.28);
+          ctx.bezierCurveTo(-R * 0.4, R * 0.02, -R * 0.35, -R * 0.32, 0, -R * 0.12);
+          ctx.bezierCurveTo(R * 0.35, -R * 0.32, R * 0.4, R * 0.02, 0, R * 0.28);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      const shade = ctx.createRadialGradient(cx - R * 0.32, cy - R * 0.28, R * 0.25, cx + R * 0.2, cy + R * 0.2, R * 1.2);
+      shade.addColorStop(0, 'rgba(255,255,255,0)');
+      shade.addColorStop(0.68, 'rgba(10,14,28,0.18)');
+      shade.addColorStop(1, 'rgba(6,10,22,0.74)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
+    }
+
+    function drawStar(ctx, cx, cy, R, body, t) {
+      const pulse = 1 + Math.sin(t * 2.1) * 0.035;
+      const coreR = R * 0.72 * pulse;
+
+      // 광범위 코로나
+      const corona = ctx.createRadialGradient(cx, cy, coreR * 0.3, cx, cy, R * 1.65);
+      corona.addColorStop(0, body.colors[0]);
+      corona.addColorStop(0.32, body.colors[1] + 'cc');
+      corona.addColorStop(0.62, body.colors[2] + '44');
+      corona.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = corona;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 십자 회절 광선 (천체망원경 스파이크)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.sin(t * 0.4) * 0.04);
+      [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].forEach((ang, idx) => {
+        ctx.save();
+        ctx.rotate(ang);
+        const len = idx < 2 ? R * 1.65 * pulse : R * 0.95;
+        const w = idx < 2 ? 4.2 : 2.1;
+        const g = ctx.createLinearGradient(-len, 0, len, 0);
+        g.addColorStop(0, 'rgba(255,255,255,0)');
+        g.addColorStop(0.5, body.colors[0] + 'dd');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(-len, -w / 2, len * 2, w);
+        ctx.restore();
+      });
+      ctx.restore();
+
+      // 항성 표면
+      const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR);
+      core.addColorStop(0, '#ffffff');
+      core.addColorStop(0.58, body.colors[0]);
+      core.addColorStop(1, body.colors[1]);
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawNebula(ctx, cx, cy, R, body, t) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.08);
+
+      if (body.type === 'ringnebula') {
+        const outer = ctx.createRadialGradient(0, 0, R * 0.35, 0, 0, R * 1.25);
+        outer.addColorStop(0, 'rgba(124, 242, 232, 0.25)');
+        outer.addColorStop(0.45, body.colors[0] + '99');
+        outer.addColorStop(0.7, body.colors[1] + 'aa');
+        outer.addColorStop(0.88, body.colors[2] + '88');
+        outer.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = outer;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, R * 1.25, R * 0.95, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 중심 백색왜성
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const blobs = [
+          { x: -R * 0.28, y: -R * 0.15, r: R * 0.92, c: body.colors[0] },
+          { x: R * 0.28, y: R * 0.12, r: R * 0.88, c: body.colors[1] },
+          { x: 0, y: -R * 0.05, r: R * 0.78, c: body.colors[2] }
+        ];
+        blobs.forEach((b, i) => {
+          const ox = b.x + Math.sin(t * 0.6 + i) * 8;
+          const oy = b.y + Math.cos(t * 0.5 + i) * 8;
+          const g = ctx.createRadialGradient(ox, oy, 6, ox, oy, b.r);
+          g.addColorStop(0, b.c + 'aa');
+          g.addColorStop(0.55, b.c + '44');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(ox, oy, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 성운 내부 아기 별들
+        const rnd = seededRandom(77);
+        for (let i = 0; i < 24; i++) {
+          const ang = rnd() * Math.PI * 2;
+          const dist = rnd() * R * 0.85;
+          const sr = 1.4 + rnd() * 2.5;
+          ctx.fillStyle = '#ffffff';
+          ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 2.2 + i);
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawGalaxy(ctx, cx, cy, R, body, t) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.42);
+      ctx.scale(1, 0.54);
+
+      const core = ctx.createRadialGradient(0, 0, 4, 0, 0, R * 1.45);
+      core.addColorStop(0, '#ffffff');
+      core.addColorStop(0.22, body.colors[0] + 'dd');
+      core.addColorStop(0.55, body.colors[1] + '55');
+      core.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2개 로그 나선팔
+      for (let arm = 0; arm < 2; arm++) {
+        for (let i = 0; i < 65; i++) {
+          const frac = i / 65;
+          const ang = arm * Math.PI + frac * 4.4 + t * 0.18;
+          const rad = frac * R * 1.38;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          ctx.fillStyle = i % 3 === 0 ? body.colors[0] : body.colors[1];
+          ctx.globalAlpha = (1 - frac * 0.82) * 0.72;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2 + (1 - frac) * 5.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawComet(ctx, cx, cy, R, body, t) {
+      ctx.save();
+      ctx.translate(cx - R * 0.35, cy + R * 0.22);
+      ctx.rotate(-0.52);
+
+      // 푸른 이온 꼬리
+      const ion = ctx.createLinearGradient(0, 0, R * 2.1, 0);
+      ion.addColorStop(0, body.colors[1] + 'cc');
+      ion.addColorStop(0.5, body.colors[2] + '55');
+      ion.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = ion;
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(R * 2.1, -34 + Math.sin(t * 2) * 4);
+      ctx.lineTo(R * 2.1, 18 + Math.sin(t * 2) * 4);
+      ctx.lineTo(0, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // 먼지 꼬리
+      const dust = ctx.createLinearGradient(0, 0, R * 1.8, 35);
+      dust.addColorStop(0, '#fff5d6bb');
+      dust.addColorStop(1, 'rgba(255,245,214,0)');
+      ctx.fillStyle = dust;
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.quadraticCurveTo(R * 0.9, 6, R * 1.85, 52);
+      ctx.quadraticCurveTo(R * 0.85, 26, 0, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // 빛나는 핵 (코마)
+      const coma = ctx.createRadialGradient(0, 0, 2, 0, 0, R * 0.45);
+      coma.addColorStop(0, '#ffffff');
+      coma.addColorStop(0.4, body.colors[1]);
+      coma.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = coma;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function startCelestialLoop(body) {
+      activeBody = body;
+      if (celAnimId) cancelAnimationFrame(celAnimId);
+      const loop = () => {
+        celTime += 0.016;
+        drawCelestial(celCtx, activeBody, celCanvas.width, celTime);
+        celAnimId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    /* ==========================================================
+       5. 소원 저장 (localStorage) & 9:16 결과 카드 PNG 생성
+       ========================================================== */
+    const STORAGE_KEY = 'wishes_to_stars_v1';
+
+    function loadWishes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveWish(wishText, body) {
+      const list = loadWishes();
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+      list.unshift({
+        id: Date.now(),
+        wish: wishText,
+        starName: body.name,
+        starCategory: body.category,
+        date: dateStr
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 60)));
+      updateVaultUI();
+    }
+
+    function updateVaultUI() {
+      const list = loadWishes();
+      document.getElementById('vault-count').textContent = list.length;
+      const container = document.getElementById('vault-list');
+      if (!list.length) {
+        container.innerHTML = '<div class="vault-empty">아직 우주로 보낸 소원이 없어요.<br />눈밭 위의 양피지에 첫 소원을 적어보세요.</div>';
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div class="vault-item">
+          <div class="vault-meta">
+            <span>✦ ${escapeHtml(item.starName)} (${escapeHtml(item.starCategory)})</span>
+            <span class="vault-date">${item.date}</span>
+          </div>
+          <div class="vault-wish-text">${escapeHtml(item.wish)}</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // 1080x1920 인스타 스토리용 PNG 결과 카드 저장
+    function downloadResultCard() {
+      if (!activeBody) return;
+      const card = document.createElement('canvas');
+      card.width = 1080;
+      card.height = 1920;
+      const ctx = card.getContext('2d');
+
+      // 깊은 우주 배경
+      const bg = ctx.createLinearGradient(0, 0, 0, 1920);
+      bg.addColorStop(0, '#040712');
+      bg.addColorStop(0.55, '#0c142d');
+      bg.addColorStop(1, '#141e3d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // 별빛 배경
+      const rnd = seededRandom(activeBody.name.charCodeAt(0) * 97);
+      for (let i = 0; i < 220; i++) {
+        ctx.fillStyle = i % 5 === 0 ? '#ffe8b8' : '#ffffff';
+        ctx.globalAlpha = 0.25 + rnd() * 0.7;
+        ctx.beginPath();
+        ctx.arc(rnd() * 1080, rnd() * 1920, 1 + rnd() * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 상단 타이틀
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(235, 242, 255, 0.62)';
+      ctx.font = '700 32px "Gowun Batang", serif';
+      ctx.fillText('별에 닿는 소원', 540, 155);
+
+      // 천체 이미지 렌더링
+      const off = document.createElement('canvas');
+      off.width = 660;
+      off.height = 660;
+      drawCelestial(off.getContext('2d'), activeBody, 660, celTime);
+      ctx.drawImage(off, 210, 260);
+
+      // 카테고리 뱃지
+      ctx.fillStyle = 'rgba(205, 224, 255, 0.75)';
+      ctx.font = '400 28px "Noto Sans KR", sans-serif';
+      ctx.fillText(`✦  ${activeBody.category} · ${activeBody.en}  ✦`, 540, 965);
+
+      // 문구 출력 헬퍼
+      const drawLines = (text, yStart, lineH, font, color) => {
+        ctx.font = font;
+        ctx.fillStyle = color;
+        const lines = text.split('\n');
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, 540, yStart + idx * lineH);
+        });
+        return yStart + lines.length * lineH;
+      };
+
+      let y = 1090;
+      y = drawLines(`당신의 소원이 「${activeBody.name}」에 닿았습니다.`, y, 56, '700 44px "Gowun Batang", serif', '#fff6dc');
+      y += 38;
+      y = drawLines(activeBody.desc, y, 54, '400 34px "Gowun Batang", serif', 'rgba(206, 220, 248, 0.86)');
+      y += 46;
+      y = drawLines(activeBody.blessing, y, 58, '400 38px "Gowun Batang", serif', '#f4f8ff');
+      y += 46;
+      drawLines(activeBody.year2027, y, 54, '700 36px "Gowun Batang", serif', '#ffe3a8');
+
+      // 하단 워터마크
+      ctx.fillStyle = 'rgba(200, 215, 245, 0.42)';
+      ctx.font = '400 24px "Noto Sans KR", sans-serif';
+      ctx.fillText('2027 WISHES TO STARS', 540, 1790);
+
+      const link = document.createElement('a');
+      link.download = `별에닿는소원_${activeBody.name}.png`;
+      link.href = card.toDataURL('image/png');
+      link.click();
+      showToast('9:16 결과 카드가 저장되었어요.');
+    }
+
+    async function shareResult() {
+      if (!activeBody) return;
+      const shareText = `내 소원이 「${activeBody.name}」에 닿았어요 ✨\n${activeBody.year2027}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: '별에 닿는 소원',
+            text: shareText,
+            url: window.location.href
+          });
+          return;
+        } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(`${shareText}\n${window.location.href}`);
+        showToast('소원 결과와 링크를 복사했어요.');
+      } catch {
+        showToast('링크를 복사해 친구에게 공유해 보세요.');
+      }
+    }
+
+    /* ==========================================================
+       6. 메인 인터랙션 & 5초 우주 상승 시퀀스
+       ========================================================== */
+    const appEl = document.getElementById('app');
+    const skyGrad = document.getElementById('sky-gradient');
+    const winterScene = document.getElementById('winter-scene');
+    const guideText = document.getElementById('guide-text');
+    const parchmentGround = document.getElementById('parchment-ground');
+    const letterOverlay = document.getElementById('letter-overlay');
+    const parchmentSheet = document.getElementById('parchment-sheet');
+    const wishInput = document.getElementById('wish-input');
+    const charCount = document.getElementById('char-count');
+    const sendWishBtn = document.getElementById('send-wish-btn');
+    const closeSheetBtn = document.getElementById('close-sheet-btn');
+    const foldedNote = document.getElementById('folded-note');
+    const fairyActor = document.getElementById('fairy-actor');
+    const fairyCarriedNote = document.getElementById('fairy-carried-note');
+    const resultScreen = document.getElementById('result-screen');
+    const resultActions = document.getElementById('result-actions');
+    const toastEl = document.getElementById('toast');
+
+    let isBusy = false;
+    let typingAborted = false;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    // 첫 터치 시 겨울 오르골 시작
+    let audioUnlocked = false;
+    function unlockAudioOnce() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      SoundEngine.startWinterMusicBox();
+    }
+    window.addEventListener('pointerdown', unlockAudioOnce, { once: true });
+
+    // 소리 토글
+    document.getElementById('sound-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const next = !SoundEngine.isEnabled();
+      SoundEngine.setEnabled(next);
+      document.getElementById('sound-icon-on').style.display = next ? 'block' : 'none';
+      document.getElementById('sound-icon-off').style.display = next ? 'none' : 'block';
+      if (next && !audioUnlocked) unlockAudioOnce();
+    });
+
+    // 소원 보관함 토글
+    const vaultModal = document.getElementById('vault-modal');
+    document.getElementById('vault-btn').addEventListener('click', () => {
+      updateVaultUI();
+      vaultModal.classList.add('open');
+    });
+    document.getElementById('vault-close').addEventListener('click', () => {
+      vaultModal.classList.remove('open');
+    });
+    vaultModal.addEventListener('click', (e) => {
+      if (e.target === vaultModal) vaultModal.classList.remove('open');
+    });
+
+    // 양피지 열기
+    parchmentGround.addEventListener('click', () => {
+      if (isBusy) return;
+      unlockAudioOnce();
+      SoundEngine.playPaperRustle(0.32);
+      parchmentGround.classList.add('hidden');
+      guideText.classList.add('hidden');
+      letterOverlay.classList.add('active');
+      setTimeout(() => wishInput.focus(), 420);
+    });
+
+    closeSheetBtn.addEventListener('click', () => {
+      if (isBusy) return;
+      SoundEngine.playPaperRustle(0.24);
+      letterOverlay.classList.remove('active');
+      parchmentGround.classList.remove('hidden');
+      guideText.classList.remove('hidden');
+    });
+
+    wishInput.addEventListener('input', () => {
+      charCount.textContent = `${wishInput.value.length} / 160`;
+    });
+
+    // 소원 빌기 시작
+    sendWishBtn.addEventListener('click', () => {
+      if (isBusy) return;
+      const text = wishInput.value.trim();
+      if (!text) {
+        showToast('소원을 한 글자 이상 적어주세요.');
+        wishInput.focus();
+        return;
+      }
+      isBusy = true;
+      wishInput.blur();
+      sendWishBtn.classList.add('hidden');
+
+      // 1단계: 양피지 3D 접기
+      SoundEngine.playPaperRustle(0.38);
+      parchmentSheet.classList.add('folding-1');
+
+      setTimeout(() => {
+        SoundEngine.playPaperRustle(0.32);
+        parchmentSheet.classList.add('folding-2');
+      }, 420);
+
+      setTimeout(() => {
+        letterOverlay.classList.remove('active');
+        foldedNote.classList.add('visible');
+        runFairyPickupAndAscent(text);
+      }, 880);
+    });
+
+    // 2단계: 별의 요정 지그재그 비행 -> 픽업 -> 5초 우주 상승
+    function runFairyPickupAndAscent(wishText) {
+      SoundEngine.playFairyChimes(false);
+      fairyCarriedNote.setAttribute('opacity', '0');
+      fairyActor.style.opacity = '1';
+
+      const startTime = performance.now();
+      const approachDur = 2300;
+      const ascentDur = 5000;
+      let pickedUp = false;
+      let ascentStarted = false;
+
+      const noteX = W * 0.5;
+      const noteY = H * 0.56;
+
+      function step(now) {
+        const elapsed = now - startTime;
+
+        if (elapsed < approachDur) {
+          // 멀리 작은 점에서 지그재그로 커지며 도착 (우측에서 좌측으로 접근)
+          const p = elapsed / approachDur;
+          const ease = 1 - Math.pow(1 - p, 2.2);
+          const scale = 0.16 + ease * 0.92;
+          const baseX = W * 0.86 + (noteX - W * 0.86) * ease;
+          const zigzag = Math.sin(p * Math.PI * 3.2) * (1 - p * 0.65) * 68;
+          const x = baseX + zigzag;
+          const y = H * 0.16 + (noteY - H * 0.16) * ease + Math.cos(p * Math.PI * 2.5) * 18;
+
+          fairyActor.style.transform = `translate(${x - 59}px, ${y - 59}px) scale(${scale})`;
+          if (Math.random() > 0.3) spawnSparkle(x + 12, y + 6, 1);
+          requestAnimationFrame(step);
+        } else {
+          // 쪽지 픽업 & 5초 상승 시작
+          if (!pickedUp) {
+            pickedUp = true;
+            foldedNote.classList.remove('visible');
+            fairyCarriedNote.setAttribute('opacity', '1');
+            spawnSparkle(noteX, noteY, 18);
+          }
+
+          if (!ascentStarted) {
+            ascentStarted = true;
+            scenePhase = 'ascending';
+            skyGrad.classList.add('ascending');
+            winterScene.classList.add('ascending');
+            appEl.classList.add('space-mode');
+            SoundEngine.playFairyChimes(true);
+          }
+
+          const ap = Math.min(1, (elapsed - approachDur) / ascentDur);
+          const easeAsc = ap < 0.5 ? 2 * ap * ap : 1 - Math.pow(-2 * ap + 2, 2) / 2;
+
+          // 왼쪽 위로 부드럽게 곡선 그리며 대기권 넘어 상승
+          const x = noteX - Math.sin(ap * Math.PI * 1.4) * 58;
+          const y = noteY - easeAsc * (H * 0.72);
+          const scale = 1.08 - easeAsc * 0.62;
+          const opacity = ap > 0.82 ? Math.max(0, 1 - (ap - 0.82) / 0.18) : 1;
+
+          fairyActor.style.opacity = String(opacity);
+          fairyActor.style.transform = `translate(${x - 59}px, ${y - 59}px) scale(${scale})`;
+          if (ap < 0.92) spawnSparkle(x + 8, y + 26, 2);
+
+          if (ap < 1) {
+            requestAnimationFrame(step);
+          } else {
+            fairyActor.style.opacity = '0';
+            arriveAtStar(wishText);
+          }
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    // 3단계: 랜덤 천체 도착 + 웅장한 우주 음악 + 느린 감성 타이핑
+    async function arriveAtStar(wishText) {
+      scenePhase = 'space';
+      const chosen = CELESTIAL_BODIES[Math.floor(Math.random() * CELESTIAL_BODIES.length)];
+      saveWish(wishText, chosen);
+
+      document.getElementById('celestial-badge').textContent = `${chosen.category} · ${chosen.en}`;
+      startCelestialLoop(chosen);
+      SoundEngine.startSpaceOrchestra();
+
+      const lines = [
+        { el: document.getElementById('line-arrival'), text: `당신의 소원이 「${chosen.name}」에 닿았습니다.` },
+        { el: document.getElementById('line-desc'), text: chosen.desc },
+        { el: document.getElementById('line-blessing'), text: chosen.blessing },
+        { el: document.getElementById('line-year'), text: chosen.year2027 }
+      ];
+
+      lines.forEach(l => {
+        l.el.textContent = '';
+        l.el.classList.remove('show', 'typing-cursor');
+      });
+      resultActions.classList.remove('visible');
+      resultScreen.classList.add('active');
+
+      typingAborted = false;
+      await sleep(750);
+
+      for (let i = 0; i < lines.length; i++) {
+        if (typingAborted) return;
+        await typeText(lines[i].el, lines[i].text, 76);
+        await sleep(680);
+      }
+
+      if (!typingAborted) {
+        resultActions.classList.add('visible');
+        isBusy = false;
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise(res => setTimeout(res, ms));
+    }
+
+    async function typeText(el, fullText, speed = 76) {
+      el.classList.add('show', 'typing-cursor');
+      let out = '';
+      for (let i = 0; i < fullText.length; i++) {
+        if (typingAborted) return;
+        out += fullText[i];
+        el.textContent = out;
+        const ch = fullText[i];
+        const delay = ch === '\n' ? 280 : (ch === ',' || ch === '.') ? 180 : speed;
+        await sleep(delay);
+      }
+      el.classList.remove('typing-cursor');
+    }
+
+    // 결과 카드 저장 & 공유 & 다시 빌기
+    document.getElementById('save-card-btn').addEventListener('click', downloadResultCard);
+    document.getElementById('share-btn').addEventListener('click', shareResult);
+
+    document.getElementById('retry-btn').addEventListener('click', () => {
+      typingAborted = true;
+      isBusy = false;
+      if (celAnimId) cancelAnimationFrame(celAnimId);
+
+      resultScreen.classList.remove('active');
+      resultActions.classList.remove('visible');
+      appEl.classList.remove('space-mode');
+
+      scenePhase = 'winter';
+      skyGrad.classList.remove('ascending');
+      winterScene.classList.remove('ascending');
+
+      parchmentSheet.classList.remove('folding-1', 'folding-2');
+      sendWishBtn.classList.remove('hidden');
+      wishInput.value = '';
+      charCount.textContent = '0 / 160';
+
+      setTimeout(() => {
+        parchmentGround.classList.remove('hidden');
+        guideText.classList.remove('hidden');
+      }, 350);
+
+      SoundEngine.startWinterMusicBox();
+    });
+
+    // 초기화
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    resizeCanvas();
+    initParticles();
+    updateVaultUI();
+    animateBg();
+  </script>
+</body>
+</html>
